@@ -27,9 +27,10 @@ yaw constrained. Hub aerodynamic moment and the moment transmitted to the body
 are tracked separately. The primary force-line-only closure does not directly
 transmit all aerodynamic disk bending moments.
 
-The full workflow solves a fixed-body, azimuth-mean equilibrium in the CFD mean
-flow, seeded by still-air momentum/BEM trim. This is not periodic-orbit
-shooting. All deletion cases share that trim, initial inflow, controls and fixed
+The legacy workflow solves a fixed-body, azimuth-mean equilibrium in the CFD mean
+flow, seeded by still-air momentum/BEM trim. The oblique variants instead use
+fixed-body periodic rotor shooting with RK4, optionally adding independent
+blade flap and coupled lead-lag states. All deletion cases within one model share that trim, initial inflow, controls and fixed
 balancing reactions. There is no independent per-case mean subtraction or
 retrim. The synthetic demo uses a shared still-air trim for its zero-mean
 analytic field.
@@ -54,5 +55,7 @@ parameters and a virtual diameter sweep. Finite-window, closed-loop forced
 response audits do not establish global stability or a flight-safety envelope.
 
 The repository's tests establish selected numerical contracts and synthetic
-examples. They do not validate the model against a real aircraft or redistribute
-the original CFD evidence.
+examples. The [BO-105 comparison](bo105_validation.md) additionally checks a
+limited set of NASA rotor-performance points, with separate calibration and
+withheld cases. It shows remaining hub-moment discrepancies. None of these
+checks establishes complete aircraft validation or redistributes raw CFD.

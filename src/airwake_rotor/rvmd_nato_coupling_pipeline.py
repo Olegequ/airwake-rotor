@@ -10,7 +10,9 @@ states.  Every cumulative high-frequency-deletion case starts from those same
 controls and states.  No per-case load mean is subtracted.  A single constant
 reaction balancing the remaining mean fixed-body force/moment is computed once
 per rotor and reused unchanged for all ``K+1`` RVMD stages and the original-CFD
-baseline.  This is an azimuth-mean equilibrium, not periodic-orbit shooting.
+baseline. The legacy solver uses azimuth-mean trim and Heun integration.
+The oblique-inflow variants use periodic rotor trim and RK4, with optional
+independent flap and coupled lead-lag states for each blade.
 
 Stage semantics are fixed for the energy-selected mode count ``K``: stage 0
 retains all frequency-sorted modes; stage ``j`` retains the first ``K-j``
@@ -36,6 +38,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Seque
 
 import numpy as np
 
+from .deck_relative_rotor import DeckRelativeRotor, FlapMode, LagMode
 from .nonlinear_blade_element import (
     AerodynamicDomainLimits,
     BladeElementLoads,
@@ -56,6 +59,7 @@ from .nonlinear_rotorcraft_dynamics import (
     physical_hover_induced_velocity,
     resolve_vector_in_basis,
     rigid_body_3dof_rhs,
+    rk4_step,
     rotation_body_to_world,
 )
 from .nato_gd_study import (
@@ -73,6 +77,7 @@ from .rvmd_3d_flow import NatoGD3DBaselineFlow, RVMD3DFlow
 
 CORE_METRICS = ("lift_N", "engine_power_W", "roll_deg", "pitch_deg", "heave_m")
 STATISTICS = ("mean", "std", "rms", "peak_to_peak", "max_abs")
+DYNAMICS_MODELS = ("legacy", "oblique-rigid", "oblique-flap", "oblique-flap-lag")
 
 
 class CouplingConfigurationError(ValueError):
@@ -128,6 +133,24 @@ def _artifact_signature(paths: Sequence[Path]) -> str:
                 digest.update(block)
         digest.update(b"\0")
     return digest.hexdigest()
+
+
+def _study_run_signature(context, rvmd_directory, dynamics_model="legacy", rotor_parameters=None):
+    """Bind a run to its exact kernels, input artifacts and reporting scales."""
+    pipeline = Path(__file__)
+    paths = [context.config_path, context.rotor_config_path, context.dynamic_overrides_path,
+             pipeline, pipeline.with_name("nonlinear_blade_element.py"),
+             pipeline.with_name("nonlinear_rotorcraft_dynamics.py"),
+             pipeline.with_name("rvmd_3d_flow.py"), pipeline.with_name("deck_relative_rotor.py"),
+             *([rotor_parameters] if rotor_parameters is not None else []),
+             context.cache_dir / "metadata.json", context.cache_dir / "manifest.json",
+             rvmd_directory / "metadata.json", rvmd_directory / "temporal_model.npz",
+             rvmd_directory / "mean_field_physical.npy", rvmd_directory / "spatial_modes_physical.npy"]
+    study = context.config["study"]
+    payload = [_artifact_signature(paths), dynamics_model,
+               float(study["strouhal_reference_length_m"]),
+               float(study["strouhal_reference_velocity_mps"])]
+    return hashlib.sha256(json.dumps(payload).encode("utf-8")).hexdigest()
 
 
 def _validate_full_space_energy_gate(
@@ -298,6 +321,8 @@ class RotorStudyModel:
         default_factory=lambda: np.zeros(3, dtype=float)
     )
     hover_hold_metadata: Dict[str, Any] = field(default_factory=dict)
+    dynamics_model: str = "legacy"
+    oblique_rotor: Optional[DeckRelativeRotor] = None
 
 
 @dataclass(frozen=True)
@@ -854,6 +879,8 @@ def prepare_rotor_model(
     simulation: Mapping[str, Any],
     context: StudyContext,
     mean_flow: Any,
+    *,
+    dynamics_model: str = "legacy",
 ) -> RotorStudyModel:
     body_config = context.config["body_response"]
     rotor_config = context.config["rotor_model"]
@@ -992,7 +1019,10 @@ def prepare_rotor_model(
         hover_hold_angular_stiffness_Nm_per_rad=angular_stiffness,
         hover_hold_angular_rate_gain_Nms=angular_rate_gain,
         hover_hold_metadata=controller_metadata,
+        dynamics_model=dynamics_model,
     )
+    if dynamics_model != "legacy":
+        return provisional_model
     mean_trim = solve_azimuth_mean_hover_trim(
         provisional_model,
         mean_flow,
@@ -1206,6 +1236,118 @@ def output_times(end_time_s: float, interval_s: float) -> np.ndarray:
     return values
 
 
+def _simulate_oblique_case(
+    model: RotorStudyModel, flow: Any, definition: CaseDefinition, *,
+    end_time_s: float, output_interval_s: float, maximum_azimuth_step_deg: float,
+) -> CaseResult:
+    rotor = model.oblique_rotor
+    if rotor is None:
+        raise CouplingRunError("Missing periodically trimmed oblique rotor")
+    if not 0.0 < maximum_azimuth_step_deg <= 10.0:
+        raise CouplingConfigurationError("oblique dynamics require an azimuth step in (0,10] deg")
+
+    def velocity(t, points):
+        if definition.retained_mode_count is None and definition.mode_indices_zero_based is None:
+            return flow.velocity_at(t, points)
+        return flow.velocity_at(
+            t, points, retained_mode_count=definition.retained_mode_count,
+            mode_indices=definition.mode_indices_zero_based,
+        )
+
+    def rhs(t, state):
+        control_force, control_moment = _hover_hold_generalized_loads(model, state[:6])
+        return rotor.rhs(t, state, velocity, control_force, control_moment)
+
+    maximum_dt = math.radians(maximum_azimuth_step_deg) / rotor.omega
+    rotor.diagnostics = DynamicsDiagnostics()
+    state = np.concatenate((np.zeros(6), rotor.initial_rotor))
+    rows = []
+    current = 0.0
+    internal_steps = 0
+    started = time.monotonic()
+    for target in output_times(end_time_s, output_interval_s):
+        while current < target - 1e-14:
+            step = min(maximum_dt, target - current)
+            state = rk4_step(rhs, current, state, step)
+            current += step
+            internal_steps += 1
+        current = float(target)
+        _, force, moment, transmitted, geometry, loads, external, induced = rotor.evaluate(
+            current, state[6:], state[:6], velocity
+        )
+        shaft_moment = transmitted if rotor.lag_mode is not None else moment
+        shaft_torque = -float(shaft_moment @ geometry.normal_world)
+        shaft_power = rotor.omega * shaft_torque
+        rotor_loads = replace(
+            loads, hub_force_world_N=force, hub_aerodynamic_moment_world_Nm=moment,
+            thrust_N=float(force @ geometry.normal_world), shaft_torque_Nm=shaft_torque,
+            shaft_power_W=shaft_power, engine_power_W=shaft_power / rotor.blade.transmission_efficiency,
+        )
+        reported_state = state[:9].copy()
+        reported_state[6] -= rotor.inflow.lambda_ref
+        axial = float(-external[2] / rotor.tip_speed)
+        row = _row_from_state_and_loads(
+            model, definition, current, reported_state, rotor_loads, geometry, axial,
+            _disk_components(moment, geometry), induced,
+        )
+        flap = state[9:9 + rotor.blade.blade_count] if rotor.flap_mode is not None else np.zeros(1)
+        row.update({
+            "dynamics_model": model.dynamics_model,
+            "lambda_total_uniform": state[6],
+            "delta_mu_z": axial - rotor.inflow.mu_z,
+            "disk_axial_advance_ratio": axial,
+            "disk_inplane_advance_ratio": float(np.linalg.norm(external[:2]) / rotor.tip_speed),
+            "max_abs_flap_deg": float(np.rad2deg(np.max(np.abs(flap)))),
+            "transmitted_hub_Mx_Nm": transmitted[0],
+            "transmitted_hub_My_Nm": transmitted[1],
+            "transmitted_hub_Mz_Nm": transmitted[2],
+        })
+        for blade_number, beta in enumerate(flap if rotor.flap_mode is not None else (), 1):
+            row["flap_deg_b{}".format(blade_number)] = math.degrees(beta)
+        if rotor.lag_mode is not None:
+            _, beta_prime, zeta, zeta_prime = np.split(state[9:], 4)
+            row["max_abs_lag_deg"] = float(np.rad2deg(np.max(np.abs(zeta))))
+            for i, (angle, rate, flap_rate) in enumerate(zip(zeta, zeta_prime, beta_prime), 1):
+                row[f"lag_deg_b{i}"] = math.degrees(angle)
+                row[f"lag_rate_degps_b{i}"] = math.degrees(rotor.omega * rate)
+                row[f"flap_rate_degps_b{i}"] = math.degrees(rotor.omega * flap_rate)
+        rows.append(row)
+    return CaseResult(definition, rows, {
+        "dynamics_model": model.dynamics_model,
+        "initial_state_body": [0.0] * 6,
+        "initial_state_delta_inflow": model.initial_inflow_state.tolist(),
+        "initial_rotor_state": rotor.initial_rotor.tolist(),
+        "integrator": "classical fourth-order Runge-Kutta",
+        "maximum_internal_step_s": maximum_dt,
+        "maximum_azimuth_step_deg": maximum_azimuth_step_deg,
+        "internal_step_count": internal_steps,
+        "output_interval_s": output_interval_s,
+        "end_time_s": end_time_s,
+        "elapsed_wall_s": time.monotonic() - started,
+        "dynamics_diagnostics": rotor.diagnostics.as_dict(),
+        "inflow_metadata": {
+            "model": "Pitt-Peters-type oblique inflow with frozen mean-wake influence",
+            "reference_lambda": rotor.inflow.lambda_ref,
+            "reference_induced_velocity_mps": rotor.inflow.lambda_ref * rotor.tip_speed,
+            "reference_mu": rotor.inflow.mu,
+            "reference_mu_z": rotor.inflow.mu_z,
+            "references": "Pitt-Peters and Peters-HaQuang",
+        },
+        "body_metadata": model.body_parameters.metadata(),
+        "flap_mode": None if rotor.flap_mode is None else vars(rotor.flap_mode).copy(),
+        "lag_mode": None if rotor.lag_mode is None else {
+            **vars(rotor.lag_mode), "positive": "lead in direction of rotation",
+            "rotor_state_blocks": ["inflow_3", "beta", "beta_dot/Omega", "zeta", "zeta_dot/Omega"],
+            "shaft_torque": "negative transmitted axial moment from lag springs and dampers",
+        },
+        "balance_definition": model.balance_definition,
+        "balance_other_force_body_N": model.balance_other_force_body_N.tolist(),
+        "balance_other_moment_body_Nm": model.balance_other_moment_body_Nm.tolist(),
+        "mean_flow_trim_audit": model.mean_flow_trim_audit,
+        "hover_hold_controller": model.hover_hold_metadata,
+    })
+
+
 def simulate_case(
     model: RotorStudyModel,
     flow: Any,
@@ -1215,7 +1357,12 @@ def simulate_case(
     output_interval_s: float,
     maximum_azimuth_step_deg: float,
 ) -> CaseResult:
-    """Run one case from the identical azimuth-mean hover initial state."""
+    """Run one case from the rotor's shared phase-matched reference."""
+    if model.oblique_rotor is not None:
+        return _simulate_oblique_case(
+            model, flow, definition, end_time_s=end_time_s, output_interval_s=output_interval_s,
+            maximum_azimuth_step_deg=maximum_azimuth_step_deg,
+        )
 
     if maximum_azimuth_step_deg <= 0.0 or maximum_azimuth_step_deg > 30.0:
         raise CouplingConfigurationError("maximum azimuth step must lie in (0,30] deg")
@@ -1557,6 +1704,13 @@ def _resume_output_matches_request(
             return False
         if metadata.get("hover_hold_controller") != model.hover_hold_metadata:
             return False
+        if metadata.get("dynamics_model", "legacy") != model.dynamics_model:
+            return False
+        if model.oblique_rotor is not None and not np.array_equal(
+            np.asarray(metadata["initial_rotor_state"], dtype=float),
+            model.oblique_rotor.initial_rotor,
+        ):
+            return False
     except (KeyError, TypeError, ValueError, OSError, json.JSONDecodeError):
         return False
     return True
@@ -1643,18 +1797,36 @@ def run_study(
     maximum_azimuth_step_override_deg: Optional[float] = None,
     allow_nonconverged_rvmd: bool = False,
     workers: int = 1,
+    dynamics_model: str = "legacy",
+    rotor_parameters: Optional[Path] = None,
+    rvmd_directory: Optional[Path] = None,
 ) -> Dict[str, Any]:
+    if dynamics_model not in DYNAMICS_MODELS:
+        raise CouplingConfigurationError("unknown dynamics model: {}".format(dynamics_model))
     initialise_output_tree(context)
     write_context_provenance(context)
     simulation, rotors = load_rotor_mappings(context)
+    if rotor_parameters is not None:
+        extra = _read_json(rotor_parameters)
+        name = extra.get("name")
+        if not isinstance(name, str) or not name or any(rotor["name"] == name for rotor in rotors):
+            raise CouplingConfigurationError("Additional rotor parameters must define a unique rotor name")
+        if not rotor_names:
+            rotor_names = [name]
+        rotors.append(extra)
     if rotor_names:
         requested = set(rotor_names)
         rotors = [rotor for rotor in rotors if rotor["name"] in requested]
         missing = requested - {rotor["name"] for rotor in rotors}
         if missing:
             raise CouplingConfigurationError("unknown rotors: {}".format(sorted(missing)))
-    rvmd_directory = context.output_dir / "02_rvmd"
+    rvmd_directory = Path(rvmd_directory) if rvmd_directory is not None else context.output_dir / "02_rvmd"
     rvmd_flow = RVMD3DFlow(rvmd_directory)
+    # The saved spectrum is validated in its native convention on load. The
+    # reporting scale does not enter velocity reconstruction or mode selection.
+    length = float(context.config["study"]["strouhal_reference_length_m"])
+    speed = float(context.config["study"]["strouhal_reference_velocity_mps"])
+    rvmd_flow.strouhal = rvmd_flow.frequency_hz * (length / speed)
     if rvmd_flow.mode_count != context.mode_count:
         raise CouplingConfigurationError(
             "configured mode_count={} disagrees with the RVMD artifact mode_count={}".format(
@@ -1667,23 +1839,7 @@ def run_study(
                 context.dt_s, rvmd_flow.dt_s
             )
         )
-    run_signature = _artifact_signature(
-        [
-            context.config_path,
-            context.rotor_config_path,
-            context.dynamic_overrides_path,
-            Path(__file__),
-            Path(__file__).with_name("nonlinear_blade_element.py"),
-            Path(__file__).with_name("nonlinear_rotorcraft_dynamics.py"),
-            Path(__file__).with_name("rvmd_3d_flow.py"),
-            context.cache_dir / "metadata.json",
-            context.cache_dir / "manifest.json",
-            rvmd_directory / "metadata.json",
-            rvmd_directory / "temporal_model.npz",
-            rvmd_directory / "mean_field_physical.npy",
-            rvmd_directory / "spatial_modes_physical.npy",
-        ]
-    )
+    run_signature = _study_run_signature(context, rvmd_directory, dynamics_model, rotor_parameters)
     rvmd_info = rvmd_flow.metadata.get("rvmd_info", {})
     if (
         context.config["production_gate"].get("require_rvmd_convergence_or_explicit_override", True)
@@ -1745,6 +1901,8 @@ def run_study(
         if maximum_azimuth_step_override_deg is None
         else float(maximum_azimuth_step_override_deg)
     )
+    if dynamics_model != "legacy" and not 0.0 < maximum_azimuth_step <= 10.0:
+        raise CouplingConfigurationError("oblique dynamics require an azimuth step in (0,10] deg")
     worker_count = int(workers)
     if worker_count < 1 or worker_count > 8:
         raise CouplingConfigurationError("workers must lie in [1,8]")
@@ -1753,13 +1911,51 @@ def run_study(
     case_audits: List[Dict[str, Any]] = []
     case_manifest_rows: List[Dict[str, Any]] = []
     for rotor in rotors:
-        model = prepare_rotor_model(rotor, simulation, context, rvmd_flow)
+        model = prepare_rotor_model(rotor, simulation, context, rvmd_flow, dynamics_model=dynamics_model)
+        if dynamics_model != "legacy":
+            flap_mode = None
+            lag_mode = None
+            if dynamics_model in ("oblique-flap", "oblique-flap-lag"):
+                parameters = rotor.get("flap_mode")
+                if not isinstance(parameters, dict):
+                    raise CouplingConfigurationError("Missing flap_mode parameters for " + rotor["name"])
+                flap_mode = FlapMode.from_lock_number(
+                    model.blade_parameters,
+                    float(parameters.get("reference_density_kgpm3", model.density_kgpm3)),
+                    float(parameters["lock_number"]), float(parameters["frequency_per_rev"]),
+                    precone_deg=float(parameters.get("precone_deg", 0.0)),
+                    reference_lift_slope_per_rad=parameters.get("reference_lift_slope_per_rad"),
+                )
+
+            if dynamics_model == "oblique-flap-lag":
+                try:
+                    lag_mode = LagMode(float(rotor["lag_mode"]["frequency_per_rev"]),
+                                       float(rotor["lag_mode"]["damping_ratio"]))
+                except (KeyError, ValueError, TypeError) as exc:
+                    raise CouplingConfigurationError("Invalid or missing lag_mode for " + rotor["name"]) from exc
+
+            def mean_velocity(t, points):
+                return rvmd_flow.velocity_at(t, points, retained_mode_count=0)
+
+            oblique = DeckRelativeRotor(copy.copy(model), mean_velocity, flap_mode, lag_mode)
+            mean_audit = oblique.trim(
+                mean_velocity, steps_per_rev=math.ceil(360.0 / maximum_azimuth_step),
+            )
+            model.oblique_rotor = oblique
+            model.blade_parameters = oblique.blade
+            model.initial_inflow_state = oblique.initial_rotor[:3].copy()
+            model.initial_inflow_state[0] -= oblique.inflow.lambda_ref
+            model.mean_flow_trim_audit = mean_audit
+            model.balance_other_force_body_N = oblique.balance_force
+            model.balance_other_moment_body_Nm = oblique.balance_moment
+            model.balance_definition = "fixed reactions balancing the mean periodic rotor loads"
         trim_row = model.trim.as_row()
         mean_trim = model.mean_flow_trim_audit
         mean_force = mean_trim["mean_force_body_N"]
         mean_hub_aero = mean_trim["mean_hub_aero_moment_body_Nm"]
         trim_row.update(
             {
+                "dynamics_model": dynamics_model,
                 "trim_environment": "NATO-GD RVMD time-mean 3-D field",
                 "trim_method": mean_trim["method"],
                 "periodic_orbit_shooting": mean_trim["periodic_orbit_shooting"],
@@ -1932,6 +2128,9 @@ def run_study(
                     {
                         "rotor_name": rotor["name"],
                         "rotor_diameter_m": rotor["diameter_m"],
+                        "dynamics_model": dynamics_model,
+                        "strouhal_reference_length_m": length,
+                        "strouhal_reference_velocity_mps": speed,
                         "case_kind": manifest_case_kind,
                         "mode_index_one_based": (
                             ""
@@ -1967,6 +2166,10 @@ def run_study(
             else list(sensitivity_mode_indices_one_based or [])
         ),
         "full_space_energy_gate": energy_gate_audit,
+        "dynamics_model": dynamics_model,
+        "rvmd_artifact_directory": str(rvmd_directory.resolve()),
+        "strouhal_reference_length_m": length,
+        "strouhal_reference_velocity_mps": speed,
         "original_cfd_requested": include_original_cfd,
         "parallel_case_workers": worker_count,
         "rvmd_converged": bool(rvmd_info.get("converged", False)),
@@ -2001,6 +2204,12 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", default="config/nato_gd_rvmd_3d.json")
     parser.add_argument("--allow-provisional", action="store_true")
     parser.add_argument("--rotor", action="append", dest="rotors")
+    parser.add_argument("--rotor-parameters", type=Path, help="additional rotor parameter JSON")
+    parser.add_argument("--dynamics-model", choices=DYNAMICS_MODELS, default="legacy")
+    parser.add_argument("--rvmd-dir", type=Path, help="reuse a read-only RVMD artifact directory")
+    parser.add_argument("--output-dir", type=Path, help="write this coupling run to a separate directory")
+    parser.add_argument("--strouhal-reference-length-m", type=float,
+                        help="positive reference length for reporting Strouhal numbers")
     parser.add_argument("--stages", help="comma/range list, for example 0,1,5-8")
     parser.add_argument(
         "--modal-sensitivity",
@@ -2026,6 +2235,14 @@ def build_argument_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_argument_parser().parse_args(argv)
     context = load_study_context(args.config, allow_provisional=args.allow_provisional)
+    if args.output_dir is not None:
+        context = replace(context, output_dir=args.output_dir.resolve())
+    if args.strouhal_reference_length_m is not None:
+        if not math.isfinite(args.strouhal_reference_length_m) or args.strouhal_reference_length_m <= 0:
+            raise CouplingConfigurationError("Strouhal reference length must be finite and positive")
+        config = copy.deepcopy(context.config)
+        config["study"]["strouhal_reference_length_m"] = args.strouhal_reference_length_m
+        context = replace(context, config=config)
     summary = run_study(
         context,
         rotor_names=args.rotors,
@@ -2037,7 +2254,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         end_time_override_s=args.end_time,
         maximum_azimuth_step_override_deg=args.maximum_azimuth_step_deg,
         allow_nonconverged_rvmd=args.allow_nonconverged_rvmd,
-        workers=args.workers,
+        workers=args.workers, dynamics_model=args.dynamics_model,
+        rotor_parameters=args.rotor_parameters, rvmd_directory=args.rvmd_dir,
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
     return 0

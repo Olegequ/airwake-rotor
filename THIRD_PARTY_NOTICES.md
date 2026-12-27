@@ -32,6 +32,19 @@ retain their respective licenses.
 
 ## Data
 
+The BO-105 benchmark uses selected numeric entries from Peterson, *Full-scale
+hingeless rotor performance and loads*, NASA TM-110356 (1995), Appendix C,
+https://ntrs.nasa.gov/citations/19950026278. NASA's record marks this report
+GOV_PUBLIC_USE_PERMITTED. The report PDF is not bundled. Derived deck-response
+CSV excerpts are shared by the project owner for the validation display; the
+raw CFD volume remains outside the repository.
+
+The preview-figure workflow used the local Matplotlib skill from Kassis, T.,
+Agarwal, V., He, Y., Patel, D., and Brueckner, A. M. (2026), *Scientific Agent
+Skills: A Library of Procedural Knowledge for Research Agents*, arXiv:2609.00065.
+https://doi.org/10.48550/arXiv.2609.00065. This acknowledges figure-workflow
+guidance, not an aerodynamic method or evidence source.
+
 No rights to an external CFD dataset, publication, aircraft parameter source,
 or computed research archive are granted by the software license. The demo's
 inputs are generated analytically at runtime. Research data must be acquired

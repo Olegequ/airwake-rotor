@@ -25,7 +25,7 @@ from PIL import Image
 
 from .nato_gd_study import load_study_context
 from .rvmd_nato_coupling_pipeline import (
-    _artifact_signature,
+    _study_run_signature,
     _validate_full_space_energy_gate,
 )
 
@@ -75,25 +75,7 @@ def _expected_time_grid(end_s: float, dt_s: float) -> np.ndarray:
 
 
 def _current_run_signature(context: Any) -> str:
-    rvmd_directory = context.output_dir / "02_rvmd"
-    pipeline = Path(__file__).with_name("rvmd_nato_coupling_pipeline.py")
-    return _artifact_signature(
-        [
-            context.config_path,
-            context.rotor_config_path,
-            context.dynamic_overrides_path,
-            pipeline,
-            pipeline.with_name("nonlinear_blade_element.py"),
-            pipeline.with_name("nonlinear_rotorcraft_dynamics.py"),
-            pipeline.with_name("rvmd_3d_flow.py"),
-            context.cache_dir / "metadata.json",
-            context.cache_dir / "manifest.json",
-            rvmd_directory / "metadata.json",
-            rvmd_directory / "temporal_model.npz",
-            rvmd_directory / "mean_field_physical.npy",
-            rvmd_directory / "spatial_modes_physical.npy",
-        ]
-    )
+    return _study_run_signature(context, context.output_dir / "02_rvmd")
 
 
 def _validate_gif(path: Path, expected_frames: int) -> Dict[str, int]:
@@ -124,6 +106,11 @@ def run_final_gate(config_path: Path) -> Dict[str, Any]:
     maximum_step_deg = float(config["rotor_model"]["maximum_azimuth_step_deg"])
     expected_time = _expected_time_grid(end_s, dt_s)
     coupling_run = _read_json(output / "00_provenance" / "coupling_run.json")
+    if coupling_run.get("dynamics_model", "legacy") != "legacy":
+        raise FinalGateError(
+            "final-gate covers the complete legacy RVMD study; oblique models require "
+            "their periodic-trim, torque and step-convergence audits (see docs/bo105_validation.md)"
+        )
     declared_signature = str(coupling_run.get("run_signature_sha256", ""))
     current_signature = _current_run_signature(context)
     checks: List[Dict[str, Any]] = []

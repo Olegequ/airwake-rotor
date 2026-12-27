@@ -4,6 +4,7 @@
 
 import math
 import unittest
+from dataclasses import replace
 
 import numpy as np
 
@@ -99,6 +100,21 @@ class NonlinearBladeElementTests(unittest.TestCase):
             atol=2.0e-12,
             rtol=0.0,
         )
+
+    def test_changing_collective_radial_reference_preserves_section_pitch(self):
+        blade = self.parameters
+        station = 0.7
+        shift = blade.twist_deg * (station - blade.root_cutout_fraction) / (
+            1.0 - blade.root_cutout_fraction
+        )
+        relocated = replace(
+            blade,
+            collective_deg=blade.collective_deg + shift,
+            collective_reference_radius_fraction=station,
+        )
+        baseline = self.solve()
+        shifted = self.solve(parameters=relocated)
+        np.testing.assert_allclose(shifted.element_force_world_N, baseline.element_force_world_N)
 
     def test_force_line_closure_uses_right_handed_hub_arm_cross_force(self):
         # Weight blade 0 more strongly.  Its drag is along -y; a +z hub arm

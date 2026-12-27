@@ -1,0 +1,22 @@
+{
+  "historical_kernel_sha256": "8e10d51be4fe19906f2be94d14da10f6dcdd16b8296fdca9e621d7565f65cd33",
+  "historical_comparison_sha256": "fb7d3baa74161df24e495b12a7fcb25e1cd7473c82f767fb884ce8f93fb2959b",
+  "calibration_ids": [
+    "18/10",
+    "18/12",
+    "41/32",
+    "41/34"
+  ],
+  "withheld_ids": [
+    "18/11",
+    "41/33",
+    "21/8"
+  ],
+  "fitted_parameters": {
+    "cl_alpha": 4.885272309135869,
+    "cd0": 0.007810458231263067
+  },
+  "fit_objective": "CT at tabulated controls and CP at matched thrust on four calibration cases",
+  "fit_azimuth_step_deg": 15,
+  "scope": "Reproduction reuses the fitted parameters; it does not refit, and excludes the additional historical tunnel-gradient fit."
+}

@@ -13,7 +13,7 @@ def test_installed_version_from_unrelated_directory():
             capture_output=True, text=True,
         )
     assert result.returncode == 0, result.stderr
-    assert "0.1.0" in result.stdout and "Olegequ" in result.stdout
+    assert "0.2.0" in result.stdout and "Olegequ" in result.stdout
 
 
 def test_invalid_cli_command_fails_without_creating_outputs():

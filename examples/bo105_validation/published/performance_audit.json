@@ -1,0 +1,199 @@
+{
+  "source": "https://ntrs.nasa.gov/citations/19950026278",
+  "model": "oblique-flap; uniform tunnel inflow",
+  "azimuth_step_deg": 5.0,
+  "run_checks": [
+    {
+      "case": "18/10",
+      "role": "calibration",
+      "treatment": "tabulated_controls",
+      "residual": 1.2212453270876722e-15,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "18/10",
+      "role": "calibration",
+      "treatment": "matched_thrust",
+      "residual": 1.7428979797351175e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "18/12",
+      "role": "calibration",
+      "treatment": "tabulated_controls",
+      "residual": 4.8780424144467815e-15,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "18/12",
+      "role": "calibration",
+      "treatment": "matched_thrust",
+      "residual": 6.876696032208891e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "41/32",
+      "role": "calibration",
+      "treatment": "tabulated_controls",
+      "residual": 6.38378239159465e-16,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "41/32",
+      "role": "calibration",
+      "treatment": "matched_thrust",
+      "residual": 3.307258715624109e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "41/34",
+      "role": "calibration",
+      "treatment": "tabulated_controls",
+      "residual": 6.744604874597826e-15,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "41/34",
+      "role": "calibration",
+      "treatment": "matched_thrust",
+      "residual": 3.9650691922355164e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "18/11",
+      "role": "withheld",
+      "treatment": "tabulated_controls",
+      "residual": 2.534430998402115e-15,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "18/11",
+      "role": "withheld",
+      "treatment": "matched_thrust",
+      "residual": 4.540474206450183e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "41/33",
+      "role": "withheld",
+      "treatment": "tabulated_controls",
+      "residual": 2.7269853042355408e-15,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "41/33",
+      "role": "withheld",
+      "treatment": "matched_thrust",
+      "residual": 3.6195313640213385e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "21/8",
+      "role": "withheld",
+      "treatment": "tabulated_controls",
+      "residual": 1.652757791736903e-15,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "21/8",
+      "role": "withheld",
+      "treatment": "matched_thrust",
+      "residual": 7.783499511506619e-13,
+      "diagnostics": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    }
+  ],
+  "rotor_kernel_sha256": "365f37462d21db7d5c0060d6070f2b47173eff7bf16c9b1d56aa6f7fb9337704",
+  "rotor_config_sha256": "e1edb6ce2fbc0a6f48be9f4cf2baa105bcc2143797cd530ddb25bdb283f6d9d7",
+  "note": "Fixed existing fitted parameters; no refitting. Matched-thrust CT is imposed, not a validation prediction.",
+  "kernel_sources_normalized_sha256": {
+    "deck_relative_rotor.py": "a0c0030c4d819811538b4aa416478606f57cfae03acd064b05e6c2debbe54c2d",
+    "nonlinear_blade_element.py": "cfbcdafeb3509dce7ce921aef9b1cbbb59838132b8e6a81e2c1580c23ac3bd97",
+    "nonlinear_rotorcraft_dynamics.py": "20e194facf223e8d4e6c5ba0eb30dac4c52e06f5fec105d04135de4123b0070b"
+  },
+  "rotor_config_normalized_sha256": "550e9df5555f329ca318eacf47c963643173694525d02247da2eae58631834bf",
+  "source_hash_normalization": "UTF-8, universal LF, one final newline"
+}

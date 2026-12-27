@@ -164,6 +164,17 @@ class NormalizedSensitivityTests(unittest.TestCase):
                 set(fits["spectrum_basis"]),
                 {"actual_response_contribution_R", "unit_modal_energy_gain_G"},
             )
+            scaled_manifest = pd.DataFrame(manifest_rows).assign(
+                strouhal_reference_length_m=19.1, strouhal_reference_velocity_mps=20.0
+            )
+            scaled_manifest.to_csv(manifest, index=False)
+            audit = analyze_normalized_modal_sensitivity(manifest, rvmd, config, output)
+            scaled = pd.read_csv(output / "mode_sensitivity_long.csv")
+            self.assertEqual(audit["strouhal_reference_length_m"], 19.1)
+            np.testing.assert_allclose(scaled["St_reference_length"], [0.0955, 0.191])
+            np.testing.assert_allclose(
+                scaled["sensitivity_L1_primary"], long["sensitivity_L1_primary"]
+            )
 
     def test_frequency_metrics_report_weighted_upper_band(self):
         result = frequency_spectrum_metrics([0.1, 0.2, 0.4], [0.1, 0.2, 0.7])

@@ -1,0 +1,100 @@
+{
+  "name": "BO-105",
+  "category": "held-out BO-105-parameterized rotorcraft; simplified common study model",
+  "diameter_m": 9.82,
+  "blades": 4,
+  "rpm": 423.9918,
+  "mean_chord_m": 0.27,
+  "mass_kg": 2200.0,
+  "Ixx_kgm2": 1433.0,
+  "Iyy_kgm2": 4973.0,
+  "Izz_kgm2": 4099.0,
+  "Ixy_kgm2": 0.0,
+  "Ixz_kgm2": 0.0,
+  "Iyz_kgm2": 0.0,
+  "hub_above_cg_m": 1.48,
+  "cl_alpha": 4.885272309135869,
+  "twist_deg": -6.5600000000000005,
+  "root_cutout": 0.18,
+  "collective_deg": 8.0,
+  "cd0": 0.007810458231263067,
+  "cl_max": 1.35,
+  "transmission_efficiency": 0.88,
+  "parameter_status": "BO-105 full-scale low-speed rotor performance calibration",
+  "evidence": {
+    "published_baseline": {
+      "title": "Modelling and dynamic analysis of a synchropter",
+      "doi": "10.1016/j.ast.2024.109664",
+      "url": "https://cris.unibo.it/retrieve/handle/11585/1015350/3eef452f-4f2d-4bfa-a16c-942ba7c9233a/Synch_rotor_paper___AST_rev1.pdf",
+      "location": "Table A.4, BO105 column, PDF pages 41-42 (one based)",
+      "fields": [
+        "mass_kg",
+        "Ixx_kgm2",
+        "Iyy_kgm2",
+        "Izz_kgm2",
+        "blades",
+        "rpm",
+        "diameter_m",
+        "mean_chord_m",
+        "cl_alpha",
+        "twist_deg"
+      ],
+      "hub_above_cg_derivation_m": "waterline 3.00 - 1.52 = 1.48"
+    },
+    "independent_rotor_geometry": {
+      "title": "Hover Test of a Full-Scale Hingeless Helicopter Rotor: Aeroelastic Stability, Performance, and Loads Data",
+      "report": "NASA TM-85892, Peterson and Warmbrodt, January 1984",
+      "url": "https://ntrs.nasa.gov/api/citations/19840010122/downloads/19840010122.pdf",
+      "location": "Table 1; radius 4.91 m, four blades, chord 0.27 m, twist -8 degrees"
+    },
+    "engineering_assumptions": [
+      "root_cutout",
+      "cd0",
+      "cl_max",
+      "transmission_efficiency",
+      "zero products of inertia",
+      "existing idealized hover-hold controller"
+    ],
+    "model_limitations": [
+      "Legacy and oblique-rigid variants constrain blade flapping. The oblique-flap variant uses a centred equivalent first-flap hinge.",
+      "Published baseline is the 9.82 m test-model geometry, not the distinct 9.84 m production specification",
+      "Controller and section drag/saturation assumptions are not identified BO105 parameters",
+      "Nonzero published inertia product is not imported because the existing yaw-constrained common model uses a diagonal-inertia convention"
+    ],
+    "low_speed_calibration": {
+      "report": "NASA TM-110356, Appendix C",
+      "source": "https://rotorcraft.arc.nasa.gov/Publications/files/Peterson_1995_TM110356.pdf",
+      "fitted_parameters": [
+        "effective section lift slope",
+        "base profile drag coefficient"
+      ],
+      "calibration_points": [
+        "18/10",
+        "18/12",
+        "41/32",
+        "41/34"
+      ],
+      "withheld_points": [
+        "18/11",
+        "41/33",
+        "21/8"
+      ],
+      "fixture_flow": "uniform incoming tunnel velocity"
+    }
+  },
+  "lag_mode": {
+    "frequency_per_rev": 0.74,
+    "damping_ratio": 0.03,
+    "source": "Johnson, NASA TM-73262 (1977), p. 2, https://ntrs.nasa.gov/citations/19770020161",
+    "scope": "Calculated rotating lag frequency and assumed structural damping from a reference model. Equivalent centred hinge, not measured BO-105 damper properties."
+  },
+  "flap_mode": {
+    "lock_number": 5.0,
+    "frequency_per_rev": 1.12,
+    "source": "Johnson, NASA TM-73262 (1977), https://ntrs.nasa.gov/citations/19770020161",
+    "precone_deg": 2.5,
+    "reference_density_kgpm3": 1.225,
+    "reference_lift_slope_per_rad": 6.113
+  },
+  "collective_reference_radius_fraction": 0.7
+}

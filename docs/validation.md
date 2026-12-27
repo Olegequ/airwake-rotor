@@ -1,5 +1,25 @@
 # Local validation · Olegequ
 
+## Version 0.2.0 update — 2026-12-27
+
+- Windows / Python 3.12: **120 passed, 1 optional PyTorch test skipped**,
+  with 9 subtests passed. Added coverage includes flap/lag rotating-frame
+  energy, geometry/velocity consistency, collective reference radius,
+  reporting scales, run signatures and published BO-105 evidence integrity.
+- Recomputed all seven NASA points under tabulated-control and matched-thrust
+  treatments with frozen calibrated parameters: 14 periodic solves, largest
+  closure residual 7.79e-13, zero recorded phase domain flags.
+- Rechecked the three archived BO-105 deck histories: 801 aligned samples per
+  case, shared 1–11 s reporting window, source hashes, trim residuals and
+  transmitted-shaft-torque projection. No raw-CFD trajectory rerun is claimed.
+- Inspected both exported PNG previews and verified documentation local links.
+- The update's GitHub CI includes a fresh withheld-point reproduction against
+  the committed numeric evidence on Linux/Windows and Python 3.10/3.12.
+
+See [the evidence page](bo105_validation.md) for accuracy boundaries and data.
+
+## Historical version 0.1.0 validation
+
 Validated on **2026-10-24**, Windows, Python **3.12.14**, using an isolated
 virtual environment created for the release. The existing research environment
 and original numerical sources were retained.

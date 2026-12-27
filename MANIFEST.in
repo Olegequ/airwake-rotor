@@ -4,9 +4,9 @@ include CITATION.cff
 include rotor_config.json
 recursive-include LICENSES *.txt
 recursive-include config *.json
-recursive-include docs *.md *.json *.png
+recursive-include docs *.md *.json *.png *.svg
 recursive-include tests *.py
 recursive-include scripts *.py
-recursive-include examples *.py
+recursive-include examples *.py *.json *.csv *.md
 include data/README.md
 global-exclude __pycache__ *.py[cod]

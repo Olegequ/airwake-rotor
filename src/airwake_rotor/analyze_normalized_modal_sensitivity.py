@@ -82,7 +82,7 @@ import argparse
 import json
 import math
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, MutableMapping, Optional, Sequence, Tuple
 
@@ -402,6 +402,14 @@ def load_case_manifest(path: Path, expected_modes: Sequence[int]) -> pd.DataFram
         )
     result = pd.DataFrame(rows)
 
+    length_key = "strouhal_reference_length_m"
+    velocity_key = "strouhal_reference_velocity_mps"
+    if length_key in frame or velocity_key in frame:
+        for key in (length_key, velocity_key):
+            if key not in frame or frame[key].nunique() != 1:
+                raise SensitivityAnalysisError("case manifest requires one common " + key)
+            result.attrs[key] = _positive_finite(frame[key].iloc[0], key)
+
     expected = set(int(value) for value in expected_modes)
     for rotor, group in result.groupby("rotor_name", sort=False):
         diameters = set(group["rotor_diameter_m"].astype(float))
@@ -691,6 +699,11 @@ def analyze_normalized_modal_sensitivity(
     modes, E0, full_space_audit = load_mode_metadata(rvmd_dir)
     mode_indices = modes["mode_index_one_based"].astype(int).tolist()
     manifest = load_case_manifest(case_manifest_path, mode_indices)
+    reporting_velocity = manifest.attrs.get("strouhal_reference_velocity_mps")
+    if reporting_velocity is not None:
+        length = manifest.attrs["strouhal_reference_length_m"]
+        settings = replace(settings, reference_length_m=length)
+        modes["St"] = modes["frequency_hz"] * (length / reporting_velocity)
     metric_names = [spec.name for spec in settings.metrics]
 
     long_rows: List[Dict[str, Any]] = []
@@ -1033,6 +1046,8 @@ def analyze_normalized_modal_sensitivity(
         "case_manifest": str(case_manifest_path),
         "analysis_config": str(analysis_config_path),
         "rvmd_directory": str(rvmd_dir),
+        "strouhal_reference_length_m": settings.reference_length_m,
+        "strouhal_reference_velocity_mps": reporting_velocity,
         "mode_sensitivity_csv": str(mode_output),
         "diameter_frequency_metrics_csv": str(diameter_output),
         "rotor_count": int(manifest["rotor_name"].nunique()),

@@ -28,6 +28,8 @@ jobs:
         run: python -m pytest
       - name: Synthetic coupled example
         run: airwake-rotor demo --output runs/ci-demo
+      - name: BO-105 withheld-point reproduction
+        run: python examples/bo105_validation/reproduce_performance.py --case 18/11 --output runs/ci-bo105 --verify-against examples/bo105_validation/published/performance_comparison.csv
       - name: Release scan
         run: python scripts/check_release.py
       - name: Build distributions

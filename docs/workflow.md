@@ -94,6 +94,84 @@ geometry confirmation or relax space/time boundaries. For a smoke run, inspect
 `couple --help` for rotor, stage and time-limit options. Full research runs can
 be expensive.
 
+### BO-105 comparison in the translating deck frame
+
+The ship advances at constant speed, and the rotorcraft matches its mean
+longitudinal motion while holding station over the deck. Use CFD velocities
+already expressed in the deck frame. They set the airspeed at the rotor, so
+the ship speed does not enter separately as another velocity correction.
+
+Run the command below with `legacy`, `oblique-rigid`, `oblique-flap` or `oblique-flap-lag` in
+place of `<model>` and use one output directory per model. For a 152-mode
+artifact, stages 52 and 152 select the lowest-frequency 100 modes and the
+mean field. The original CFD benchmark is included automatically.
+
+```bash
+airwake-rotor couple --config config/nato_gd_rvmd_3d.json --rotor BO-105 --rotor-parameters config/bo105.json --dynamics-model <model> --rvmd-dir runs/research/02_rvmd --output-dir runs/bo105/<model> --stages 52,152 --strouhal-reference-length-m 19.1 --maximum-azimuth-step-deg 5
+```
+
+The three oblique models use a shared reference-inflow and periodic-trim
+formulation and RK4. The flap model additionally integrates one independent
+equivalent-hinge mode per blade, using the parameters in `config/bo105.json`.
+Rerun the trim once per configuration and model. Each comparison input then
+uses the same trim and initial blade phase within that model. Run with the
+same reporting length for each comparison. `--strouhal-reference-length-m`
+rescales the reported frequencies from Hz while reusing the RVMD artifact.
+When producing a modal-sensitivity manifest, the coupling command records
+both reference scales. The sensitivity command uses those scales for its
+ship-based frequency axis.
+
+To use the BO-105 rotor calibrated against NASA TM-110356, pass
+`--rotor-parameters config/bo105_low_speed.json --dynamics-model oblique-flap`
+or select `oblique-flap-lag` for coupled blade motion.
+This configuration uses the published collective datum at $0.7R$, the
+specified precone, and equivalent lift and profile drag parameters fitted
+to four full-scale points at 19.7–30.6 knots. The fit uses thrust at the
+tabulated controls and shaft power at matched thrust. The coupling command
+uses the CFD velocity field for the operating condition.
+
+### Coupled flap and lead-lag
+
+The coupled option requires explicit flap_mode and lag_mode entries.
+The two BO-105 configurations use the calculated rotating lag frequency
+0.74/rev and the assumed structural damping ratio 0.03 in
+[NASA TM-73262, printed p. 2](https://ntrs.nasa.gov/api/citations/19770020161/downloads/19770020161.pdf#page=4).
+Here damping applies to lag only to retain the flap-only structural convention.
+Use rotor-specific parameters for other hubs and damping systems.
+
+For each blade let $b$ denote flap and $z$ the in-plane angle positive in
+the direction of rotation. Primes denote derivatives with respect to shaft
+phase. The actual blade azimuth is the indexed shaft phase plus $z$.
+Let $s=\sin b$, $c=\cos b$, $u=1+z'$ and $h$ be the body angular velocity
+projected along the flapped span and divided by $\Omega$. Both centred
+equivalent hinges share inertia $I$. Project aerodynamic and gravity moments
+onto the flap normal and $c$ times the tangent to obtain $Q_b,Q_z$.
+At fixed shaft speed, the equations are
+
+$$
+b''=Q_b/(I\Omega^2)-(\nu_b^2-1)(b-b_{\rm pre})-s c u^2-2 c u h,
+$$
+
+$$
+z''=\frac{Q_z/(I\Omega^2)-\nu_z^2 z-2 d_z\nu_z z'}{c^2}
+     +\frac{2 b'(s u+h)}{c}.
+$$
+
+The rotor state contains three inflow states followed by four per-blade
+blocks $b,b',z,z'$. The periodic trim solves for all states and collective.
+The CSV records blade angles in degrees and relative rates in degrees per
+second. Each section uses the instantaneous azimuth, projected disk radius
+and tangential speed $r\Omega u c$. Shaft power uses the axial torque
+transmitted through lag springs and dampers. Aerodynamic disk moments drive
+the inflow. Their axial component can differ instantaneously from transmitted
+torque as the blades store angular momentum.
+
+The equations retain first-order body-rate transport. They omit hub and
+body angular acceleration forcing, blade inertial shear, elastic torsion
+and higher bending modes. The prescribed yaw, shaft speed and constrained
+body motion limit interpretation to forced responses. Ground resonance
+and drivetrain stability lie outside this model's scope.
+
 ## Sensitivity and plots
 
 ```bash

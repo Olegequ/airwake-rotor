@@ -218,6 +218,7 @@ class BladeElementParameters:
     domain_limits: AerodynamicDomainLimits = field(
         default_factory=AerodynamicDomainLimits
     )
+    collective_reference_radius_fraction: Optional[float] = None
 
     def __post_init__(self) -> None:
         if int(self.blade_count) != self.blade_count or int(self.blade_count) < 1:
@@ -251,6 +252,11 @@ class BladeElementParameters:
         if self.cd0 < 0.0 or self.induced_drag_factor < 0.0:
             raise BladeElementConfigurationError(
                 "cd0 and induced_drag_factor cannot be negative"
+            )
+        pitch_radius = self.collective_reference_radius_fraction
+        if pitch_radius is not None and not self.root_cutout_fraction <= pitch_radius <= 1.0:
+            raise BladeElementConfigurationError(
+                "collective_reference_radius_fraction must be on the aerodynamic span"
             )
         if not 0.0 < float(self.transmission_efficiency) <= 1.0:
             raise BladeElementConfigurationError(
@@ -305,6 +311,9 @@ class BladeElementParameters:
             "cyclic_sin_deg": rotor.get("cyclic_sin_deg", 0.0),
             "prandtl_tip_loss": rotor.get("prandtl_tip_loss", True),
             "prandtl_root_loss": rotor.get("prandtl_root_loss", True),
+            "collective_reference_radius_fraction": rotor.get(
+                "collective_reference_radius_fraction"
+            ),
         }
         values.update(overrides)
         return cls(**values)
@@ -700,7 +709,9 @@ def integrate_blade_element_loads(
             raise BladeElementConfigurationError(
                 "blade_azimuth_rad must contain one finite value per blade"
             )
-    span_fraction = (radii - root_radius) / (parameters.radius_m - root_radius)
+    pitch_radius = parameters.collective_reference_radius_fraction
+    reference_radius = root_radius if pitch_radius is None else parameters.radius_m * pitch_radius
+    span_fraction = (radii - reference_radius) / (parameters.radius_m - root_radius)
     pitch_deg = (
         parameters.collective_deg
         + parameters.twist_deg * span_fraction[None, :]

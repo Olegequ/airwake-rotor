@@ -1,0 +1,163 @@
+{
+  "report": "Peterson, NASA TM-110356 (1995), Appendix C",
+  "source": "https://ntrs.nasa.gov/citations/19950026278",
+  "data_origin": "Selected numeric table entries transcribed in the existing research workspace; no report PDF is bundled.",
+  "cases": [
+    {
+      "id": "18/10",
+      "printed_page": 81,
+      "wind_kt": 30.3,
+      "shaft_tilt_deg": -15,
+      "tip_speed_ft_s": 716.6,
+      "tip_mach": 0.6416,
+      "density_slug_ft3": 0.002393,
+      "collective_deg": 8.6,
+      "a1s_deg": -1.75,
+      "b1s_deg": 0.96,
+      "measured": {
+        "ct_over_sigma": 0.060061,
+        "cp_over_sigma": 0.003787,
+        "wind_lift_over_sigma": 0.058199,
+        "wind_propulsive_force_over_sigma": 0.014857,
+        "shaft_propulsive_force_over_sigma": -0.000712,
+        "shaft_hub_roll_moment_over_sigma": -2.2e-05,
+        "shaft_hub_pitch_moment_over_sigma": -0.000801
+      },
+      "role": "calibration"
+    },
+    {
+      "id": "18/12",
+      "printed_page": 81,
+      "wind_kt": 30.6,
+      "shaft_tilt_deg": -15,
+      "tip_speed_ft_s": 717.6,
+      "tip_mach": 0.6421,
+      "density_slug_ft3": 0.002391,
+      "collective_deg": 10.32,
+      "a1s_deg": -1.93,
+      "b1s_deg": 1.38,
+      "measured": {
+        "ct_over_sigma": 0.079652,
+        "cp_over_sigma": 0.005298,
+        "wind_lift_over_sigma": 0.077116,
+        "wind_propulsive_force_over_sigma": 0.019949,
+        "shaft_propulsive_force_over_sigma": -0.00069,
+        "shaft_hub_roll_moment_over_sigma": 7.2e-05,
+        "shaft_hub_pitch_moment_over_sigma": -0.001092
+      },
+      "role": "calibration"
+    },
+    {
+      "id": "41/32",
+      "printed_page": 77,
+      "wind_kt": 19.7,
+      "shaft_tilt_deg": -7.5,
+      "tip_speed_ft_s": 715.4,
+      "tip_mach": 0.6356,
+      "density_slug_ft3": 0.002344,
+      "collective_deg": 8.44,
+      "a1s_deg": -1.98,
+      "b1s_deg": 0.76,
+      "measured": {
+        "ct_over_sigma": 0.059103,
+        "cp_over_sigma": 0.003621,
+        "wind_lift_over_sigma": 0.058773,
+        "wind_propulsive_force_over_sigma": 0.006379,
+        "shaft_propulsive_force_over_sigma": -0.001347,
+        "shaft_hub_roll_moment_over_sigma": 0.000178,
+        "shaft_hub_pitch_moment_over_sigma": -0.001351
+      },
+      "role": "calibration"
+    },
+    {
+      "id": "41/34",
+      "printed_page": 77,
+      "wind_kt": 19.8,
+      "shaft_tilt_deg": -7.5,
+      "tip_speed_ft_s": 716.2,
+      "tip_mach": 0.6364,
+      "density_slug_ft3": 0.002345,
+      "collective_deg": 10.21,
+      "a1s_deg": -1.98,
+      "b1s_deg": 1.03,
+      "measured": {
+        "ct_over_sigma": 0.078931,
+        "cp_over_sigma": 0.005099,
+        "wind_lift_over_sigma": 0.078435,
+        "wind_propulsive_force_over_sigma": 0.00894,
+        "shaft_propulsive_force_over_sigma": -0.001375,
+        "shaft_hub_roll_moment_over_sigma": 0.000446,
+        "shaft_hub_pitch_moment_over_sigma": -0.001508
+      },
+      "role": "calibration"
+    },
+    {
+      "id": "18/11",
+      "appendix": "C",
+      "printed_page": 81,
+      "wind_kt": 30.5,
+      "shaft_tilt_deg": -15.0,
+      "tip_speed_ft_s": 717.8,
+      "tip_mach": 0.6425,
+      "density_slug_ft3": 0.002392,
+      "collective_deg": 9.52,
+      "a1s_deg": -1.84,
+      "b1s_deg": 1.18,
+      "measured": {
+        "ct_over_sigma": 0.07014,
+        "cp_over_sigma": 0.004542,
+        "wind_lift_over_sigma": 0.067932,
+        "wind_propulsive_force_over_sigma": 0.017473,
+        "shaft_propulsive_force_over_sigma": -0.000704,
+        "shaft_hub_roll_moment_over_sigma": 3.8e-05,
+        "shaft_hub_pitch_moment_over_sigma": -0.000937
+      },
+      "role": "withheld"
+    },
+    {
+      "id": "41/33",
+      "appendix": "C",
+      "printed_page": 77,
+      "wind_kt": 19.8,
+      "shaft_tilt_deg": -7.5,
+      "tip_speed_ft_s": 718.0,
+      "tip_mach": 0.638,
+      "density_slug_ft3": 0.002345,
+      "collective_deg": 9.39,
+      "a1s_deg": -1.99,
+      "b1s_deg": 0.89,
+      "measured": {
+        "ct_over_sigma": 0.069239,
+        "cp_over_sigma": 0.004358,
+        "wind_lift_over_sigma": 0.068828,
+        "wind_propulsive_force_over_sigma": 0.007663,
+        "shaft_propulsive_force_over_sigma": -0.001386,
+        "shaft_hub_roll_moment_over_sigma": 0.000299,
+        "shaft_hub_pitch_moment_over_sigma": -0.001411
+      },
+      "role": "withheld"
+    },
+    {
+      "id": "21/8",
+      "printed_page": 79,
+      "wind_kt": 30.3,
+      "shaft_tilt_deg": -5,
+      "tip_speed_ft_s": 716.7,
+      "tip_mach": 0.6438,
+      "density_slug_ft3": 0.002352,
+      "collective_deg": 8.63,
+      "a1s_deg": -2.56,
+      "b1s_deg": 1.28,
+      "measured": {
+        "ct_over_sigma": 0.068916,
+        "cp_over_sigma": 0.003776,
+        "wind_lift_over_sigma": 0.068734,
+        "wind_propulsive_force_over_sigma": 0.005097,
+        "shaft_propulsive_force_over_sigma": -0.000913,
+        "shaft_hub_roll_moment_over_sigma": 3.3e-05,
+        "shaft_hub_pitch_moment_over_sigma": -0.001304
+      },
+      "role": "withheld"
+    }
+  ]
+}

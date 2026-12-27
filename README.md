@@ -54,7 +54,21 @@ CSV histories, an NPZ decomposition, JSON metadata, and a figure bearing the
 
 ![Synthetic RVMD and coupled rotor response; Olegequ](docs/assets/demo.png)
 
-## What is included
+## BO-105 results
+
+The [BO-105 validation page](docs/bo105_validation.md) presents a freshly
+recomputed NASA TM-110356 low-speed rotor comparison and an archived
+flap/lead-lag deck-response convergence check, with source CSVs and reproduction
+scripts. Three withheld points have thrust errors of -1.15% to +2.66% at
+tabulated controls and shaft-power errors of -1.52% to +0.90% at matched thrust.
+Hub-moment discrepancies are also shown; these results do not establish
+complete aircraft-dynamics validation.
+
+![BO-105 NASA rotor-performance comparison](docs/assets/bo105_performance.png)
+
+![BO-105 archived deck response and step-size comparison](docs/assets/bo105_deck_response.png)
+
+## Interfaces
 
 | Capability | Interface |
 | --- | --- |

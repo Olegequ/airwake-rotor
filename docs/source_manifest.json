@@ -136,5 +136,44 @@
     "Patent materials",
     "Local automation",
     "One-off figure revision and validation44 scripts"
+  ],
+  "updates": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-27",
+      "source_of_truth": "latest development changes supplied in airwake-rotor/src and tests; original extraction hashes above are historical",
+      "normalized_module_sha256": {
+        "__init__.py": "65e0300c3d3d709f43dba11eccf234ff7d60acec18bc40716e18a4b42549781e",
+        "__main__.py": "3ba18fe7f8173a95120e94646efb6f1c08aa63f0de60680a69d24281317c26b3",
+        "analyze_modal_deletion_stability.py": "6274bc75f4475cb0dc90fe32a35e76553d9aa8062acb1c6211b43bcbf1495bbb",
+        "analyze_normalized_modal_sensitivity.py": "200f9cfa01886d357963af5ff28abe1cc49b5af6c1e234d295e683c0d6f9445b",
+        "audit_rvmd_frequency.py": "2810e8d861014a24252eb046f1395e40c2121cdaf02cb6cc03b0096e98f91ce2",
+        "audit_rvmd_gifs.py": "96973035277c5e71bff50a0149be515c261e9f440eef4d0234423e3332aa3498",
+        "branding.py": "b53ffd4f00cfcca12582c33c189f0a50e5488160f36b63674e62e7fdaa29c0f5",
+        "cli.py": "b3313d0945a2c4b70650f92f79cd353c0f43018ed257a2d62e230d5ef80f1b06",
+        "deck_relative_rotor.py": "a0c0030c4d819811538b4aa416478606f57cfae03acd064b05e6c2debbe54c2d",
+        "demo.py": "4a3a53731c310e4f1515344d15ef9e2f3c4d153f09716f9f38546c3363eb89eb",
+        "dmd_3d_flow.py": "d8f165d5f2d7a8a153f9588d792b6ed810a1d2a217ddd3cd94f3b7d2c56f8a9c",
+        "final_output_gate.py": "826889e6e3ada7514acc003d411c986131a8ab75724452db730bdcb929715ce7",
+        "finalize_time_weighted_statistics.py": "dac16b91becf11ff50ad62739a25d9abecedf68d79937e7eac9d7a4087bfc7b9",
+        "hover_stability_audit.py": "63a6d5f46e6114ac0a49c8da07079b65efa4addf4620d469ccb96402cf5cb2dc",
+        "nato_gd_3d_io.py": "ebcb8b7b691ce5185c7d95d22ceafa3be7529fc52d83025272a8b6887fee9a83",
+        "nato_gd_dmd_3d.py": "b693fd3ad5483707f33c66e859d5b1ae8f0e27443641801f1e3122e4e3d42287",
+        "nato_gd_dmd_coupling_pipeline.py": "6a0c986cbaffa1d7fa6feb76be51b986da6a88413e28d5e2cd1dcc0baa5089a6",
+        "nato_gd_rvmd_adapter.py": "d151715a852d41113129b41eaf1a81d4b13a46a0c39314d40846af293827aca8",
+        "nato_gd_study.py": "ad5c5f9497d3f8fb233dca776beb2cc03e26cf24e4af9d69738869c4d1810c30",
+        "nonlinear_blade_element.py": "cfbcdafeb3509dce7ce921aef9b1cbbb59838132b8e6a81e2c1580c23ac3bd97",
+        "nonlinear_rotorcraft_dynamics.py": "20e194facf223e8d4e6c5ba0eb30dac4c52e06f5fec105d04135de4123b0070b",
+        "plot_normalized_modal_sensitivity.py": "e1e57a7721b91c6c26d2963677540e8f6e9c4c252930c6ff529077eb8802851f",
+        "plot_rvmd_3d_results.py": "6d8349d3bbf82a3d8ec36886174f67840dca0013f6f2855020a092dd70affa51",
+        "render_rvmd_deletion_flow_gifs.py": "23e24cc8b3c500a5f41904db61870d2728c04c815d093f486c9d4bf8c3c544e8",
+        "run_numerical_sensitivity_qa.py": "464f2453168d1375ca001a3a2e07df570f588809a5f0eb0738519e6aec4260af",
+        "rvmd_3d_flow.py": "94d8e0cacaf8cba1ec6e6e6d362855835e13188a695eab1956fe4d30f589767d",
+        "rvmd_core.py": "e46de8c527d7aa7a529629f2c43080bc3556f37863ccdf51c9f5060965b8d45c",
+        "rvmd_nato_coupling_pipeline.py": "393ced9d898c23b3957ae19555d9cf53f102d524b3d3652ec4d2e47d65c838a3",
+        "select_rvmd_mode_count.py": "b94e593936e0055729c9c75ea012137da736564abb7c5dbd27efaa684d3c24d4",
+        "validate_rvmd_backend_equivalence.py": "b1bf113d4aec578baa430077ced0bb1b133621025e5594513b9bf4f37191f354"
+      }
+    }
   ]
 }

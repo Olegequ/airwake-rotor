@@ -3,7 +3,8 @@ message: "If you use this software, credit Olegequ and cite the RVMD method wher
 title: "airwake-rotor: Airwake modal decomposition and nonlinear rotorcraft response"
 authors:
   - family-names: "Olegequ"
-version: 0.1.0
+version: 0.2.0
+date-released: 2026-12-27
 license: MIT
 type: software
 repository-code: "https://github.com/Olegequ/airwake-rotor"

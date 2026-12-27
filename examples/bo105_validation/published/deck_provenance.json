@@ -1,0 +1,76 @@
+{
+  "author": "Olegequ",
+  "source": "existing BO-105 research histories; raw CFD not distributed",
+  "scope": "Archival model comparison and step-halving verification; underlying CFD trajectories were not rerun for this repository update.",
+  "window_s": [
+    1,
+    11
+  ],
+  "sampling_interval_s": 0.0125,
+  "records": [
+    {
+      "case": "flap_only_5deg",
+      "model": "oblique-flap",
+      "maximum_azimuth_step_deg": 5.0,
+      "source_csv": "modal_coupling_results/bo105_flap_lag/flap_only_5deg/04_timeseries_csv/BO-105__original_cfd.csv",
+      "source_csv_sha256": "30539616bc5a0255bc19240dc3eeb8d49492e89712a4edde9d090d6de96d7a02",
+      "source_metadata_sha256": "d099c59717f55e6e52125d5b71fcd54984fd27f3eb63d2cbad737a80f0e29060",
+      "run_signature_sha256": "581022f6e7bc0a3495e0574cd243f187c6438123908979a2d1509753d7531f2a",
+      "sample_count": 801,
+      "population_std_ddof": 0,
+      "periodicity_max_abs": 1.5707253206431737e-12,
+      "hard_failures": 0,
+      "transmitted_torque_closure_max_abs_Nm": null,
+      "maximum_flags_in_window": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "step_5deg",
+      "model": "oblique-flap-lag",
+      "maximum_azimuth_step_deg": 5.0,
+      "source_csv": "modal_coupling_results/bo105_flap_lag/step_5deg/04_timeseries_csv/BO-105__original_cfd.csv",
+      "source_csv_sha256": "66b0457117c2adf32511ad9a0bd03319b24acd6c1584b60b85d8ff2f8176f2ca",
+      "source_metadata_sha256": "07d22f3bdfced8c092bd8b85d0dfc36b4a36a66b761bd1c5e370ddac2c4c942c",
+      "run_signature_sha256": "1fa5f17ba8caafd52f3a6f7c0c954132d3fad4b5cb11b171bae7e210e959e9bd",
+      "sample_count": 801,
+      "population_std_ddof": 0,
+      "periodicity_max_abs": 1.2341908311314098e-11,
+      "hard_failures": 0,
+      "transmitted_torque_closure_max_abs_Nm": 2.7284841053187847e-12,
+      "maximum_flags_in_window": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    },
+    {
+      "case": "step_2.5deg",
+      "model": "oblique-flap-lag",
+      "maximum_azimuth_step_deg": 2.5,
+      "source_csv": "modal_coupling_results/bo105_flap_lag/step_2.5deg/04_timeseries_csv/BO-105__original_cfd.csv",
+      "source_csv_sha256": "2da3fadb06fd7592021c5927882e1a56fa9e108aa285eea1aac92bcb8bf20d32",
+      "source_metadata_sha256": "4526f7983dcc333631d5df5a363335e4c0427cd450a78c3e44544cc10fcd9d9f",
+      "run_signature_sha256": "1fa5f17ba8caafd52f3a6f7c0c954132d3fad4b5cb11b171bae7e210e959e9bd",
+      "sample_count": 801,
+      "population_std_ddof": 0,
+      "periodicity_max_abs": 1.2334481092751703e-11,
+      "hard_failures": 0,
+      "transmitted_torque_closure_max_abs_Nm": 2.7284841053187847e-12,
+      "maximum_flags_in_window": {
+        "cl_saturation_count": 0,
+        "reverse_flow_count": 0,
+        "alpha_domain_violation_count": 0,
+        "mach_domain_violation_count": 0,
+        "reynolds_domain_violation_count": 0
+      }
+    }
+  ],
+  "geometry_status": "original study's inferred hub coordinate remains provisional"
+}
